@@ -111,6 +111,10 @@ export class AuthService {
       throw new ForbiddenException('Please verify your email before logging in');
     }
 
+    if (!user.isActive) {
+      throw new ForbiddenException('Your account has been deactivated. Contact a super admin.');
+    }
+
     const tokens = await this.generateTokens(user.id, user.email, user.role);
     return { ...tokens, user: this.sanitizeUser(user) };
   }
@@ -124,6 +128,11 @@ export class AuthService {
     if (!stored || stored.expiresAt < new Date()) {
       if (stored) await this.prisma.refreshToken.delete({ where: { id: stored.id } });
       throw new UnauthorizedException('Refresh token invalid or expired');
+    }
+
+    if (!stored.user.isActive) {
+      await this.prisma.refreshToken.delete({ where: { id: stored.id } });
+      throw new UnauthorizedException('Account has been deactivated');
     }
 
     await this.prisma.refreshToken.delete({ where: { id: stored.id } });

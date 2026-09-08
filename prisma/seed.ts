@@ -26,6 +26,21 @@ async function main() {
   });
   console.log('Admin created:', admin.email);
 
+  const superAdminPassword = await bcrypt.hash('SuperAdmin@123456', 12);
+  const superAdmin = await prisma.user.upsert({
+    where: { email: 'superadmin@zenvira.com' },
+    update: {},
+    create: {
+      email: 'superadmin@zenvira.com',
+      password: superAdminPassword,
+      firstName: 'Zenvira',
+      lastName: 'Super Admin',
+      role: 'SUPER_ADMIN',
+      emailVerified: true,
+    },
+  });
+  console.log('Super admin created:', superAdmin.email);
+
   const rooms = [
     {
       roomNumber: '101',

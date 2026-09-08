@@ -15,6 +15,12 @@ export class RolesGuard implements CanActivate {
     if (!requiredRoles) return true;
 
     const { user } = context.switchToHttp().getRequest();
-    return requiredRoles.includes(user?.role);
+    if (!user) return false;
+
+    // Super admins have every permission an admin has, so they satisfy
+    // any @Roles(Role.ADMIN) check without needing to be listed explicitly.
+    if (user.role === Role.SUPER_ADMIN) return true;
+
+    return requiredRoles.includes(user.role);
   }
 }
